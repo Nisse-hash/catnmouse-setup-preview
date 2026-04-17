@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cat & Mouse — Setup</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<style>
+:root {
+  --bg: #04060C;
+  --surface: #0C1020;
+  --card: #111628;
+  --card2: #161c30;
+  --gold: #F0B429;
+  --orange: #FF6B2B;
+  --green: #34D399;
+  --red: #F87171;
+  --muted: #4A5178;
+  --text: #E8E8F0;
+  --dim: #1C2240;
+  --dim2: #242840;
+  --purple: #A03CDC;
+  --line: rgba(255,255,255,0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 20px 60px;
+  background-image:
+    radial-gradient(ellipse 700px 500px at 50% -100px, rgba(160,60,220,0.07), transparent),
+    radial-gradient(ellipse 500px 400px at 80% 80%, rgba(255,107,43,0.04), transparent);
+}
+.wrap { max-width: 480px; width: 100%; }
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.logo-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 26px;
+  box-shadow: 0 4px 20px rgba(240,180,41,0.25), 0 8px 40px rgba(255,107,43,0.1);
+}
+header h1 {
+  font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--orange) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+header p { color: var(--muted); font-size: 13px; }
+
+/* Progress bar */
+.progress-track {
+  height: 3px; background: var(--dim); border-radius: 2px;
+  margin-bottom: 36px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--orange));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 10px rgba(240,180,41,0.4);
+}
+
+/* Step cards */
+.steps { display: flex; flex-direction: column; gap: 12px; }
+
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--dim);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s, opacity 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.step-card.waiting {
+  opacity: 0.35;
+  background: var(--surface);
+  box-shadow: none;
+}
+.step-card.active {
+  border-color: rgba(240,180,41,0.35);
+  opacity: 1;
+  box-shadow: 0 0 0 1px rgba(240,180,41,0.08), 0 8px 32px rgba(0,0,0,0.4);
+}
+.step-card.done {
+  border-color: rgba(52,211,153,0.2);
+  opacity: 0.8;
+  cursor: pointer;
+}
+.step-card.done.expanded .step-detail { max-height: 600px; }
+.step-card.done .step-header::after {
+  content: '↓';
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.5;
+  margin-left: 4px;
+  transition: transform 0.3s;
+}
+.step-card.done.expanded .step-header::after {
+  transform: rotate(180deg);
+}
+
+.step-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+}
+.step-num {
+  width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--dim); color: var(--muted);
+  transition: all 0.3s;
+}
+.step-card.active .step-num {
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #000;
+  box-shadow: 0 2px 10px rgba(240,180,41,0.3);
+}
+.step-card.done .step-num {
+  background: rgba(52,211,153,0.15);
+  color: var(--green);
+}
+.step-htext { flex: 1; }
+.step-htitle { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.step-card.waiting .step-htitle { color: var(--muted); }
+.step-hdesc { font-size: 12px; color: var(--muted); }
+.step-icon { flex-shrink: 0; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--dim2); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.check { width: 22px; height: 22px; background: rgba(52,211,153,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.check svg { width: 11px; height: 11px; }
+
+/* Detail panel — slides open */
+.step-detail {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.step-card.active .step-detail { max-height: 600px; }
+.step-card.done .step-detail { max-height: 0; }
+.step-inner {
+  padding: 0 20px 26px;
+  border-top: 1px solid var(--line);
+}
+
+/* Instruction box */
+.instr {
+  background: var(--card2);
+  border: 1px solid var(--dim2);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+  color: #a0a8c8;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+.instr b { color: var(--text); font-weight: 600; }
+.instr code {
+  background: var(--dim); border-radius: 5px;
+  padding: 2px 7px; font-family: "SF Mono","Fira Code",monospace;
+  font-size: 12px; color: var(--gold);
+}
+
+/* Action button */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 14px; margin-bottom: 6px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #000; border: none; border-radius: 10px;
+  padding: 10px 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: filter 0.2s, transform 0.15s;
+  box-shadow: 0 2px 10px rgba(240,180,41,0.25);
+  text-decoration: none;
+}
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); filter: brightness(0.95); }
+.btn.secondary {
+  background: var(--dim2); color: var(--text);
+  box-shadow: none; border: 1px solid var(--dim);
+}
+
+/* Password form */
+.pw-form { display: none; margin-top: 14px; gap: 8px; }
+.pw-form.show { display: flex; }
+.pw-form input {
+  flex: 1; background: var(--surface); border: 1px solid var(--dim2);
+  border-radius: 9px; padding: 10px 13px; color: var(--text);
+  font-size: 13px; outline: none; transition: border-color 0.2s;
+}
+.pw-form input:focus { border-color: var(--gold); }
+.pw-form button {
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #000; border: none; border-radius: 9px;
+  padding: 10px 18px; font-weight: 700; font-size: 13px;
+  cursor: pointer; white-space: nowrap;
+}
+
+/* OBS dock illustration */
+.obs-mockup {
+  margin-top: 14px;
+  background: #1a1e2e;
+  border: 1px solid #2a2e48;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 11px;
+}
+.obs-titlebar {
+  background: #242840; padding: 7px 12px;
+  display: flex; align-items: center; gap: 6px;
+  border-bottom: 1px solid #2a2e48;
+}
+.obs-dot { width: 8px; height: 8px; border-radius: 50%; }
+.obs-title { flex: 1; text-align: center; color: #666888; font-size: 11px; }
+.obs-body { display: flex; height: 130px; }
+.obs-sidebar {
+  width: 120px; background: #131828; border-right: 1px solid #2a2e48;
+  padding: 8px 0; flex-shrink: 0;
+}
+.obs-sidebar-item {
+  padding: 6px 12px; font-size: 11px; color: #555778;
+  cursor: default;
+}
+.obs-sidebar-item.highlight {
+  background: rgba(240,180,41,0.1);
+  color: var(--gold);
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+}
+.obs-main { flex: 1; position: relative; overflow: hidden; background: #0e1220; }
+.obs-dock-panel {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 160px; background: #111628;
+  border-left: 1px solid #2a2e48;
+  display: flex; flex-direction: column;
+}
+.obs-dock-tab {
+  background: linear-gradient(135deg, rgba(240,180,41,0.12), rgba(255,107,43,0.08));
+  border-bottom: 1px solid rgba(240,180,41,0.2);
+  padding: 5px 10px; font-size: 10px; color: var(--gold);
+  font-weight: 600; letter-spacing: 0.03em;
+}
+.obs-dock-content { flex: 1; padding: 10px; }
+.obs-dock-row { height: 8px; background: var(--dim); border-radius: 4px; margin-bottom: 6px; }
+.obs-dock-row.w60 { width: 60%; }
+.obs-dock-row.w80 { width: 80%; }
+.obs-dock-row.w40 { width: 40%; }
+.obs-preview { position: absolute; left: 10px; right: 170px; top: 10px; bottom: 10px; background: #0a0d1a; border-radius: 6px; border: 1px solid #1e2240; display: flex; align-items: center; justify-content: center; }
+.obs-preview-text { color: #2a2e48; font-size: 10px; }
+.obs-pulse {
+  position: absolute; right: 159px; top: 50%;
+  transform: translateY(-50%);
+  width: 8px; height: 8px;
+  background: var(--gold); border-radius: 50%;
+  box-shadow: 0 0 10px rgba(240,180,41,0.6);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity:1; transform: translateY(-50%) scale(1); } 50% { opacity:0.5; transform: translateY(-50%) scale(1.5); } }
+.obs-caption {
+  padding: 8px 12px;
+  border-top: 1px solid #2a2e48;
+  font-size: 10px; color: #555778; line-height: 1.4;
+  background: #131828;
+}
+.obs-caption span { color: var(--gold); }
+
+/* Restart callout */
+.restart-callout {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(240,180,41,0.06);
+  border: 1px solid rgba(240,180,41,0.18);
+  border-radius: 10px; padding: 12px 14px; margin-top: 12px;
+  font-size: 12px; color: #c9a84c; line-height: 1.45;
+}
+.restart-callout svg { flex-shrink: 0; width: 16px; height: 16px; }
+
+/* Live dodge test */
+.dodge-arena {
+  margin-top: 14px;
+  background: var(--card2);
+  border: 1px solid var(--dim2);
+  border-radius: 12px;
+  padding: 14px;
+  position: relative;
+  user-select: none;
+}
+.arena-label {
+  font-size: 11px; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+}
+.arena-field {
+  height: 120px; background: #0a0d1a;
+  border: 1px solid var(--dim); border-radius: 8px;
+  position: relative; overflow: hidden;
+  cursor: none;
+}
+.arena-cam {
+  position: absolute;
+  width: 56px; height: 42px;
+  background: linear-gradient(135deg, #1a1e2e, #222840);
+  border: 1.5px solid rgba(240,180,41,0.4);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  transition: left 0.5s cubic-bezier(0.34,1.56,0.64,1), top 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; z-index: 2;
+}
+.arena-cam svg { width: 18px; height: 18px; color: var(--gold); }
+.arena-cursor {
+  position: absolute;
+  width: 10px; height: 10px;
+  background: var(--orange); border-radius: 50%;
+  pointer-events: none; z-index: 3;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(255,107,43,0.5);
+  transition: left 0.05s, top 0.05s;
+  display: none;
+}
+.arena-radius {
+  position: absolute;
+  width: 80px; height: 80px;
+  border: 1px dashed rgba(240,180,41,0.15);
+  border-radius: 50%;
+  pointer-events: none; z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: left 0.5s cubic-bezier(0.34,1.56,0.64,1), top 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.arena-hint {
+  text-align: center; font-size: 11px; color: var(--muted);
+  margin-top: 8px; line-height: 1.4;
+}
+.arena-dodge-count {
+  display: inline-block;
+  background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 6px; padding: 1px 8px;
+  font-size: 11px; color: var(--green); font-weight: 600;
+  margin-left: 6px;
+  opacity: 0; transition: opacity 0.3s;
+}
+.arena-dodge-count.show { opacity: 1; }
+
+/* Done banner */
+.done-banner {
+  display: none; margin-top: 16px;
+  background: var(--card);
+  border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 16px; padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(52,211,153,0.05), 0 8px 32px rgba(0,0,0,0.4);
+}
+.done-banner.show { display: block; }
+.done-icon {
+  width: 52px; height: 52px;
+  background: rgba(52,211,153,0.12);
+  border-radius: 50%; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.done-icon svg { width: 24px; height: 24px; }
+.done-banner h2 { font-size: 20px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.done-banner p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.done-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.done-actions .btn { min-width: 200px; justify-content: center; }
+
+/* OBS navigation path in done banner */
+.obs-path-box {
+  background: var(--card2);
+  border: 1px solid var(--dim2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 0 auto 20px;
+  max-width: 300px;
+}
+.obs-path-label {
+  font-size: 11px; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.obs-path-steps {
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap; justify-content: center;
+}
+.obs-path-step {
+  background: var(--dim); border-radius: 6px;
+  padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--text);
+}
+.obs-path-step.highlight {
+  background: rgba(240,180,41,0.12);
+  color: var(--gold);
+  border: 1px solid rgba(240,180,41,0.25);
+}
+.obs-path-arrow {
+  color: var(--muted); font-size: 14px; font-weight: 300;
+}
+
+/* Error state */
+.err-msg {
+  display: none; margin-top: 10px;
+  background: rgba(248,113,113,0.07);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 9px; padding: 10px 14px;
+  font-size: 12px; color: #f87171; line-height: 1.45;
+}
+.err-msg.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-icon"><img src="logos/catnmouse-cat.svg" width="36" height="36" alt="Cat &amp; Mouse" style="display:block"></div>
+    <h1>Cat &amp; Mouse</h1>
+    <p>Let's get your webcam dodging. Takes about a minute.</p>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <div class="steps" id="steps">
+
+    <!-- STEP 1: OBS running -->
+    <div class="step-card waiting" id="card-obs">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-htext">
+          <div class="step-htitle">Open OBS Studio</div>
+          <div class="step-hdesc" id="desc-obs">Waiting for OBS to start...</div>
+        </div>
+        <div class="step-icon" id="icon-obs"></div>
+      </div>
+      <div class="step-detail">
+        <div class="step-inner">
+          <div class="instr">
+            <b>OBS Studio isn't detected yet.</b><br><br>
+            If you haven't installed it, download it free at <b>obsproject.com</b>.
+            Once it's running, this step will complete automatically.
+          </div>
+          <a class="btn" href="https://obsproject.com" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7a5 5 0 1 0 10 0A5 5 0 0 0 2 7z" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.5v2.7l1.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Get OBS Studio
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Connect to OBS -->
+    <div class="step-card waiting" id="card-connect">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-htext">
+          <div class="step-htitle">Enter your OBS password</div>
+          <div class="step-hdesc" id="desc-connect">OBS WebSocket requires a password to connect.</div>
+        </div>
+        <div class="step-icon" id="icon-connect"></div>
+      </div>
+      <div class="step-detail">
+        <div class="step-inner">
+          <div class="instr">
+            In OBS, go to <b>Tools &rarr; WebSocket Server Settings</b>.<br><br>
+            Make sure <b>Enable WebSocket server</b> is checked, then copy the password shown there and paste it below. OBS requires at least 6 characters.
+          </div>
+          <div class="pw-form show" id="pw-form" style="margin-top:14px">
+            <input type="password" id="pw-input" placeholder="WebSocket password (6+ chars)" autocomplete="off">
+            <button onclick="submitPassword()">Connect</button>
+          </div>
+          <div class="err-msg" id="connect-err">Wrong password or OBS WebSocket is not enabled. Check Tools &rarr; WebSocket Server Settings.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Dock panel -->
+    <div class="step-card waiting" id="card-dock">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div class="step-htext">
+          <div class="step-htitle">Add the panel to OBS</div>
+          <div class="step-hdesc" id="desc-dock">Setting up the Cat &amp; Mouse dock...</div>
+        </div>
+        <div class="step-icon" id="icon-dock"></div>
+      </div>
+      <div class="step-detail">
+        <div class="step-inner">
+
+          <!-- Restart needed (dock just registered) -->
+          <div id="dock-restart" style="display:none">
+            <div class="restart-callout">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M2.5 8A5.5 5.5 0 1 0 8 2.5"/>
+                <path d="M2.5 4.5v4h4"/>
+              </svg>
+              <span><b>Restart OBS</b> to load the Cat &amp; Mouse panel into your dock area.</span>
+            </div>
+            <div class="instr" style="margin-top:12px">
+              After restarting OBS, the panel will appear automatically.<br><br>
+              To find it: in OBS go to <b>View &rarr; Docks</b> and you'll see <b>Cat &amp; Mouse</b> listed. Click it to show the panel.
+            </div>
+          </div>
+
+          <!-- Already in dock -->
+          <div id="dock-ok" style="display:none">
+            <div class="instr">
+              The <b>Cat &amp; Mouse</b> panel is already registered in OBS.<br><br>
+              To open it: go to <b>View &rarr; Docks &rarr; Cat &amp; Mouse</b>.
+            </div>
+          </div>
+
+          <!-- Manual add fallback -->
+          <div class="instr" style="margin-top:12px; font-size:12px">
+            <b>Panel not showing up?</b> Add it manually in OBS:<br>
+            <b>View &rarr; Docks &rarr; Custom Browser Docks</b><br>
+            Name: <code>Cat &amp; Mouse</code> &nbsp;&nbsp; URL: <code>http://127.0.0.1:7220/dock</code>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Live test -->
+    <div class="step-card waiting" id="card-ready">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <div class="step-htext">
+          <div class="step-htitle">Try it!</div>
+          <div class="step-hdesc" id="desc-ready">Move your mouse near the webcam and watch it dodge.</div>
+        </div>
+        <div class="step-icon" id="icon-ready"></div>
+      </div>
+      <div class="step-detail">
+        <div class="step-inner">
+          <div class="dodge-arena">
+            <div class="arena-label">
+              Live preview
+              <span class="arena-dodge-count" id="dodge-count">0 dodges</span>
+            </div>
+            <div class="arena-field" id="arena" onmousemove="arenaMove(event)" onmouseenter="arenaEnter()" onmouseleave="arenaLeave()">
+              <div class="arena-cam" id="arena-cam">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="15" height="12" rx="2"/>
+                  <path d="M17 9l4-2v10l-4-2V9z"/>
+                </svg>
+              </div>
+              <div class="arena-radius" id="arena-radius"></div>
+              <div class="arena-cursor" id="arena-cursor"></div>
+            </div>
+            <div class="arena-hint">Move your cursor into the preview. The camera runs from it — just like in OBS.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Done banner -->
+  <div class="done-banner" id="done-banner">
+    <div class="done-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <h2>You're all set!</h2>
+    <p>Cat &amp; Mouse is running in your system tray.<br>
+    Your webcam now dodges your cursor in OBS.</p>
+
+    <div class="obs-path-box">
+      <div class="obs-path-label">Find your settings panel in OBS</div>
+      <div class="obs-path-steps">
+        <span class="obs-path-step">View</span>
+        <span class="obs-path-arrow">›</span>
+        <span class="obs-path-step">Docks</span>
+        <span class="obs-path-arrow">›</span>
+        <span class="obs-path-step highlight">Cat &amp; Mouse</span>
+      </div>
+    </div>
+
+    <div class="done-actions">
+      <button class="btn secondary" onclick="closeWindow()">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CHECK_SVG = `<svg viewBox="0 0 12 12" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg>`;
+
+function closeWindow() {
+  if (window.pywebview) {
+    window.pywebview.api.close_window();
+  } else {
+    window.close();
+  }
+}
+
+// ─── State helpers ────────────────────────────────────────────────────────
+function setCard(id, state) {
+  const el = document.getElementById('card-' + id);
+  el.className = 'step-card ' + state;
+  const icon = document.getElementById('icon-' + id);
+  if (state === 'active') {
+    icon.innerHTML = '<div class="spinner"></div>';
+    el.onclick = null;
+  } else if (state === 'done') {
+    icon.innerHTML = '<div class="check">' + CHECK_SVG + '</div>';
+    // Clicking a completed step toggles it open so you can review it
+    el.onclick = () => el.classList.toggle('expanded');
+  } else {
+    icon.innerHTML = '';
+    el.onclick = null;
+  }
+}
+
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ─── Password ─────────────────────────────────────────────────────────────
+async function submitPassword() {
+  const pw = document.getElementById('pw-input').value.trim();
+  if (!pw) return;
+  try {
+    await fetch('/api/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }),
+    });
+    document.getElementById('pw-form').classList.remove('show');
+    document.getElementById('connect-err').classList.remove('show');
+    document.getElementById('desc-connect').textContent = 'Reconnecting with password...';
+  } catch (e) {}
+}
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitPassword(); });
+
+// ─── Poll ─────────────────────────────────────────────────────────────────
+let lastStep = null;
+let setupComplete = false;
+
+async function poll() {
+  try {
+    const res = await fetch('/api/setup-status');
+    const d = await res.json();
+    const step = d.step;
+
+    if (step === lastStep && setupComplete) return;
+    lastStep = step;
+
+    if (step === 'waiting') {
+      setCard('obs', 'active');
+      setCard('connect', 'waiting');
+      setCard('dock', 'waiting');
+      setCard('ready', 'waiting');
+      setProgress(5);
+      document.getElementById('desc-obs').textContent = 'Waiting for OBS to start...';
+
+    } else if (step === 'connecting') {
+      setCard('obs', 'done');
+      setCard('connect', 'active');
+      setCard('dock', 'waiting');
+      setCard('ready', 'waiting');
+      setProgress(35);
+      document.getElementById('desc-obs').textContent = 'OBS is running.';
+      document.getElementById('desc-connect').textContent = 'Enter your OBS WebSocket password to connect.';
+      setTimeout(() => document.getElementById('pw-input').focus(), 300);
+
+    } else if (step === 'password') {
+      setCard('obs', 'done');
+      setCard('connect', 'active');
+      setCard('dock', 'waiting');
+      setCard('ready', 'waiting');
+      setProgress(40);
+      document.getElementById('desc-connect').textContent = 'Wrong password — try again.';
+      document.getElementById('connect-err').classList.add('show');
+      setTimeout(() => document.getElementById('pw-input').focus(), 300);
+
+    } else if (step === 'connected' || d.connected) {
+      if (setupComplete) return;
+      setupComplete = true;
+
+      setCard('obs', 'done');
+      setCard('connect', 'done');
+      setCard('dock', 'active');   // Show step 3 as active so user reads it
+      setCard('ready', 'waiting');
+      setProgress(65);
+
+      document.getElementById('desc-obs').textContent = 'OBS is running.';
+      document.getElementById('desc-connect').textContent = 'Connected to OBS.';
+      document.getElementById('pw-form').classList.remove('show');
+      document.getElementById('connect-err').classList.remove('show');
+
+      // Show the right dock instructions
+      if (d.dock_added) {
+        document.getElementById('dock-restart').style.display = '';
+        document.getElementById('desc-dock').textContent = 'Restart OBS to load the panel.';
+      } else {
+        document.getElementById('dock-ok').style.display = '';
+        document.getElementById('desc-dock').textContent = 'Panel already in your OBS docks.';
+      }
+
+      // After user has had time to read dock instructions, move to step 4
+      const dockDelay = d.dock_added ? 5000 : 2500;
+      setTimeout(() => {
+        setCard('dock', 'done');
+        setCard('ready', 'active');
+        setProgress(85);
+        document.getElementById('desc-ready').textContent = 'Move your mouse near the webcam below!';
+        startArena();
+
+        // Show done banner after arena play
+        setTimeout(() => {
+          setProgress(100);
+          document.getElementById('done-banner').classList.add('show');
+        }, 8000);
+      }, dockDelay);
+    }
+  } catch (e) {}
+
+  if (!setupComplete) setTimeout(poll, 1000);
+}
+
+poll();
+
+// ─── Live dodge arena ─────────────────────────────────────────────────────
+let camX = 50, camY = 50;        // percent of arena
+let dodgeCount = 0;
+let cooldown = false;
+let arenaActive = false;
+
+function startArena() {
+  const cam = document.getElementById('arena-cam');
+  const radius = document.getElementById('arena-radius');
+  // Start cam in center
+  updateCamPos(50, 50);
+}
+
+function updateCamPos(xPct, yPct) {
+  camX = xPct; camY = yPct;
+  const cam = document.getElementById('arena-cam');
+  const radius = document.getElementById('arena-radius');
+  const field = document.getElementById('arena');
+  const fw = field.clientWidth, fh = field.clientHeight;
+  const cx = (xPct / 100) * fw;
+  const cy = (yPct / 100) * fh;
+  cam.style.left = cx - 28 + 'px';
+  cam.style.top  = cy - 21 + 'px';
+  radius.style.left = cx + 'px';
+  radius.style.top  = cy + 'px';
+}
+
+function arenaEnter() {
+  arenaActive = true;
+  document.getElementById('arena-cursor').style.display = 'block';
+}
+
+function arenaLeave() {
+  arenaActive = false;
+  document.getElementById('arena-cursor').style.display = 'none';
+}
+
+function arenaMove(e) {
+  if (!arenaActive) return;
+  const field = document.getElementById('arena');
+  const rect = field.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const fw = rect.width, fh = rect.height;
+
+  // Update cursor dot
+  const cursor = document.getElementById('arena-cursor');
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+
+  // Distance from cursor to cam center
+  const cx = (camX / 100) * fw;
+  const cy = (camY / 100) * fh;
+  const dx = mx - cx, dy = my - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const triggerRadius = 45;
+
+  if (dist < triggerRadius && !cooldown) {
+    cooldown = true;
+
+    // Dodge: pick opposite side with random height
+    const goLeft = cx > fw / 2;
+    const margin = 12;
+    const newXPct = goLeft
+      ? (margin + 14) / fw * 100
+      : (fw - margin - 14) / fw * 100;
+
+    // Random height, avoid current
+    let newYPct;
+    do {
+      newYPct = 15 + Math.random() * 70;
+    } while (Math.abs(newYPct - camY) < 20);
+
+    updateCamPos(newXPct, newYPct);
+
+    dodgeCount++;
+    const countEl = document.getElementById('dodge-count');
+    countEl.textContent = dodgeCount + (dodgeCount === 1 ? ' dodge' : ' dodges');
+    countEl.classList.add('show');
+
+    // Glow flash on cam
+    const cam = document.getElementById('arena-cam');
+    cam.style.borderColor = 'rgba(240,180,41,0.9)';
+    cam.style.boxShadow = '0 0 16px rgba(240,180,41,0.4)';
+    setTimeout(() => {
+      cam.style.borderColor = '';
+      cam.style.boxShadow = '';
+    }, 600);
+
+    setTimeout(() => { cooldown = false; }, 700);
+
+    // After 3 dodges, mark step as done and show done banner
+    if (dodgeCount >= 3) {
+      setTimeout(() => {
+        setCard('ready', 'done');
+        document.getElementById('desc-ready').textContent = 'All good! Your webcam is ready to dodge.';
+        setProgress(100);
+        document.getElementById('done-banner').classList.add('show');
+      }, 800);
+    }
+  }
+}
+</script>
+</body>
+</html>
